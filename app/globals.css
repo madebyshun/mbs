@@ -1,26 +1,289 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* bimlabs-style light layout, scoped so it never leaks into other routes */
+.bim {
+  --ink: #000;
+  --muted: rgba(0, 0, 0, 0.3);
+  --soft: rgba(0, 0, 0, 0.55);
+  --sub: rgba(0, 0, 0, 0.4);
+  --line: rgba(0, 0, 0, 0.09);
+  --tile: rgba(0, 0, 0, 0.045);
+  /* Single vibrant accent — everything else stays neutral so the work leads. */
+  --accent: #0052ff;
+  --side: 400px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+
+.bim a { color: inherit; text-decoration: none; transition: color .2s var(--ease); }
+
+.bim .muted, .bim .muted a, .bim nav a { color: var(--muted); }
+.bim .muted a:hover, .bim nav a:hover, .bim nav a.strong { color: var(--ink); }
+
+.bim :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- sidebar ---------- */
+
+.bim .side {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 32px;
+}
+
+.bim .side-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.bim .side-head h1 { font-size: inherit; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+.bim .side-head .muted { font-weight: 500; letter-spacing: 0.02em; margin-top: 4px; }
+
+.bim nav { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+/* Accent wipe under each nav link, drawn from the right. */
+.bim nav a {
+  position: relative;
+  padding-bottom: 1px;
+}
+.bim nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 0;
+  height: 1px;
+  background: var(--accent);
+  transition: width .3s var(--ease);
+}
+.bim nav a:hover::after { width: 100%; left: 0; right: auto; }
+
+.bim .side-body { display: flex; flex-direction: column; gap: 20px; flex-grow: 1; }
+
+.bim .lede {
+  font-size: 22px;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.bim .status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sub);
+  margin-top: auto;
+}
+.bim .status .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(0, 82, 255, 0.5);
+  animation: pulse 2.4s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(0, 82, 255, 0.45); }
+  70%  { box-shadow: 0 0 0 7px rgba(0, 82, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 82, 255, 0); }
+}
+
+.bim .side footer { font-size: 12px; line-height: 1.6; color: var(--sub); }
+
+/* ---------- sections ---------- */
+
+.bim main {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding: 40px;
+}
+
+.bim section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 32px; }
+
+.bim section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.bim section h2 .idx {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* ---------- grid ---------- */
+
+.bim .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px;
+  align-items: start;
+}
+
+.bim .card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform .3s var(--ease);
+}
+
+.bim .tile {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  padding: 10px;
+  background: var(--tile);
+  overflow: hidden;
+  transition: background .3s var(--ease);
+}
+
+.bim .tile img, .bim .tile .blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  background: #fff;
+  transition: transform .5s var(--ease);
+}
+.bim .tile .blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+.bim .tile .num {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .3s var(--ease), transform .3s var(--ease);
+}
+
+.bim .meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bim .meta > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bim .meta h3 { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+
+.bim .sub {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.bim .cta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--muted);
+  transition: color .2s var(--ease);
+}
+.bim .cta svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 20;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .3s var(--ease);
+}
+
+.bim .desc { font-size: 13px; line-height: 1.45; color: var(--soft); max-width: 62ch; }
+
+/* ---------- hover ---------- */
+
+.bim a.card:hover { transform: translateY(-4px); }
+.bim .card:hover .tile { background: rgba(0, 82, 255, 0.07); }
+.bim .card:hover .tile img { transform: scale(1.03); }
+.bim .card:hover .tile .num { opacity: 1; transform: translateY(0); }
+.bim .card:hover .cta { color: var(--accent); }
+.bim .card:hover .cta svg { transform: translate(2px, -2px); }
+
+/* ---------- scroll reveal (progressive enhancement, no JS) ---------- */
+
+/* `translate` rather than `transform`, so the card hover lift still composes. */
+@keyframes reveal {
+  from { opacity: 0; translate: 0 16px; }
+  to   { opacity: 1; translate: none; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bim section,
+    .bim .card {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 22%;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- breakpoints ---------- */
+
+@media (max-width: 767px) {
+  .bim { font-size: 14px; }
+  .bim .side { padding: 16px; gap: 32px; }
+  .bim .lede { font-size: 19px; }
+  .bim main { padding: 8px 16px 40px; gap: 48px; }
+}
+
+@media (min-width: 768px) {
+  .bim { --side: 340px; }
+  .bim .side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--side);
+    overflow-y: auto;
+  }
+  .bim main { margin-left: var(--side); }
+}
+
+@media (min-width: 1200px) {
+  .bim { --side: 400px; }
+  .bim .lede { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bim *, .bim *::after { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto; }
 }
