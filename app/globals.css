@@ -265,6 +265,11 @@ body {
   .bim .side { padding: 16px; gap: 32px; }
   .bim .lede { font-size: 19px; }
   .bim main { padding: 8px 16px 40px; gap: 48px; }
+  /* 40px+ tap targets on touch. */
+  .bim nav { gap: 0; }
+  .bim nav a { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 40px; min-width: 40px; padding-bottom: 0; }
+  .bim nav a::after { bottom: 10px; }
+  .bim .side-body .muted a { padding: 11px 16px; margin-inline: -16px; }
 }
 
 @media (min-width: 768px) {
