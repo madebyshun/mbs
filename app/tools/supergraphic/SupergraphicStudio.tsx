@@ -136,7 +136,7 @@ export default function SupergraphicStudio() {
             <p className="muted">SVG mark to brand pattern</p>
           </div>
           <nav aria-label="Tool Navigation">
-            <Link href="/">mbs.dev</Link>
+            <Link href="/">MBS</Link>
           </nav>
         </div>
 

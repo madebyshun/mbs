@@ -2,7 +2,7 @@ import { describe, test } from "node:test"
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
-import { work } from "../lib/projects.ts"
+import { design, projects, tools } from "../lib/projects.ts"
 import { site } from "../lib/site.ts"
 
 const ROOT = join(import.meta.dirname, "..")
@@ -18,12 +18,6 @@ describe("regression tests (past bugs)", () => {
     assert.doesNotMatch(mobileBlock, /\.side-body\s+\.muted\s+a[^}]*margin-inline\s*:\s*-/)
   })
 
-  test("homepage nav and filters keep >= 40px tap targets on mobile", () => {
-    const css = read("app/folio.css")
-    const mobile = css.slice(css.indexOf("@media (max-width: 800px)"))
-    assert.match(mobile, /nav a, \.brand, button, \.intro a \{[^}]*min-height: 40px/)
-  })
-
   test("bug b5a4e44: tsconfig.json excludes scripts so Next type-check does not fail on bun/playwright", () => {
     const tsconfig = JSON.parse(read("tsconfig.json"))
     assert.ok(Array.isArray(tsconfig.exclude))
@@ -33,31 +27,33 @@ describe("regression tests (past bugs)", () => {
 
 describe("implicit invariants & property checks", () => {
   test("links are https or internal routes", () => {
-    for (const w of work) {
-      if (!w.href) continue
-      if (w.href.startsWith("/")) assert.ok(existsSync(join(ROOT, "app", w.href, "page.tsx")), `Missing route: ${w.href}`)
-      else assert.equal(new URL(w.href).protocol, "https:")
+    for (const { href } of [...projects, ...tools, ...design]) {
+      if (href.startsWith("/")) assert.ok(existsSync(join(ROOT, "app", href, "page.tsx")), `Missing route: ${href}`)
+      else assert.equal(new URL(href).protocol, "https:")
     }
   })
 
-  test("tile images exist, and screenshots have a page to shoot", () => {
-    for (const w of work) {
-      const src = w.image ?? w.art?.mark
-      if (src) assert.ok(statSync(join(ROOT, "public", src)).size > 0, `Empty image: ${src}`)
-      if (w.shot) assert.ok(w.href?.startsWith("https:") && w.image?.endsWith(".jpg"), w.name)
+  test("images and stickers exist", () => {
+    for (const p of projects) {
+      assert.ok(statSync(join(ROOT, "public", p.image)).size > 0, `Empty image: ${p.image}`)
+    }
+    const nav = [...read("config/site.ts").matchAll(/sticker: "([^"]+)"/g)].map((m) => m[1])
+    for (const name of [...nav, ...[...tools, ...design].map((c) => c.sticker)]) {
+      assert.ok(existsSync(join(ROOT, "public/stickers", `${name}.svg`)), `Missing sticker: ${name}`)
     }
   })
 
-  test("unique names and non-empty copy", () => {
-    assert.equal(new Set(work.map((w) => w.name)).size, work.length)
-    for (const w of work) assert.ok(w.label.trim() && w.desc.trim(), w.name)
+  test("projects are newest first with unique names", () => {
+    const months = projects.map((p) => p.started)
+    for (const m of months) assert.match(m, /^\d{4}-(0[1-9]|1[0-2])$/)
+    assert.deepEqual(months, [...months].sort().reverse())
+    assert.equal(new Set(projects.map((p) => p.name)).size, projects.length)
   })
 
   test("site metadata & social links invariants", () => {
     new URL(site.url)
-    assert.ok(site.email.includes("@"))
     assert.ok(site.links.length >= 2)
-    for (const l of [...site.links, ...site.archives]) {
+    for (const l of site.links) {
       assert.equal(new URL(l.href).protocol, "https:")
       assert.ok(l.label.trim().length > 0)
     }
@@ -76,9 +72,14 @@ describe("implicit invariants & property checks", () => {
     const page = read("app/page.tsx")
     const layout = read("app/layout.tsx")
     const notFound = read("app/not-found.tsx")
-    assert.ok(page.includes('className="folio"') && page.includes("<WorkGrid />"))
+    assert.ok(page.includes("sectionOrder.map"))
     assert.ok(layout.includes("metadataBase") && layout.includes("openGraph"))
     assert.ok(notFound.includes('href="/"') && notFound.includes('className="bim"'))
+  })
+
+  test("MIT notice for the adapted layout stays in the repo", () => {
+    const notice = read("THIRD_PARTY_NOTICES.md")
+    assert.ok(notice.includes("Copyright (c) 2026 Aditya Ojha") && notice.includes("Permission is hereby granted"))
   })
 
   test("no unused create-next-app starter SVGs in public/", () => {

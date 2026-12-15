@@ -1,4 +1,4 @@
-# mbs.dev
+# MBS
 
 Personal site of Shun Tr. Next.js, fully static.
 

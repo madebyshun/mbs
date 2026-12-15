@@ -1,57 +1,88 @@
-import { site } from "@/lib/site"
-import { Clock } from "./clock"
-import { WorkGrid } from "./work-grid"
+import type { ReactNode } from "react"
+import { Suspense } from "react"
+import { About } from "@/components/landing/about"
+import { BottomNav } from "@/components/landing/bottom-nav"
+import { CellGrid } from "@/components/landing/cell-grid"
+import { Footer } from "@/components/landing/footer"
+import { GitHubSection } from "@/components/landing/github-section"
+import { Hero } from "@/components/landing/hero"
+import { HomeProjectExplorer } from "@/components/landing/home-project-explorer"
+import { HomeSectionRail } from "@/components/landing/home-section-rail"
+import { ProfileBanner } from "@/components/landing/profile-banner"
+import { Skills } from "@/components/landing/skills"
+import { Social } from "@/components/landing/social"
+import { BackToTop } from "@/components/shared/back-to-top"
+import { FrameGutters } from "@/components/shared/frame-gutters"
+import { SideNote } from "@/components/shared/side-note"
+import { SiteHeader } from "@/components/shared/site-header"
+import { PixelDissolve } from "@/components/ui/pixel-dissolve"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { sectionNotes, sectionOrder } from "@/config/site"
+import type { SectionId } from "@/config/types"
+import { design, projects, tools } from "@/lib/projects"
 
-export default function Home() {
+const work = projects.map((project, order) => ({
+  id: project.name,
+  title: project.name,
+  subtitle: project.line,
+  year: Number(project.started.slice(0, 4)),
+  href: project.href,
+  image: project.image,
+  order,
+}))
+
+const sections: Record<SectionId, ReactNode> = {
+  projects: <HomeProjectExplorer projects={work} title="Work" />,
+  socials: <Social />,
+  tools: (
+    <CellGrid
+      title="Tools"
+      cells={tools}
+      more={{ label: "See all repositories", href: "https://github.com/madebyshun?tab=repositories" }}
+    />
+  ),
+  skills: <Skills />,
+  about: <About />,
+  github: (
+    <Suspense>
+      <GitHubSection />
+    </Suspense>
+  ),
+  design: <CellGrid title="Design" cells={design} />,
+}
+
+export default function Page() {
   return (
-    <div className="folio" id="top">
-      <header>
-        <a className="brand" href="#top">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M13 0h6v9l7-7 4 4-7 7h9v6h-9l7 7-4 4-7-7v9h-6v-9l-7 7-4-4 7-7H0v-6h9L2 6l4-4 7 7z" />
-          </svg>
-          Made by Shun
-        </a>
-        <Clock />
-        <nav aria-label="Social">
-          {site.links.map((l) => (
-            <a key={l.href} href={l.href}>
-              {l.label} ↗
-            </a>
-          ))}
-        </nav>
-      </header>
-
-      <main>
-        <section className="hero">
-          <div className="face">
-            <h1>
-              Shun Tr<span>.</span>
-            </h1>
-            <img src="/folio/builder.webp" alt="Blocky holding a hammer" width={480} height={480} />
-          </div>
-          <div className="intro">
-            <p>
-              I’m Sơn, a designer and solo builder in Vietnam. I started in brand identity. Now I build products on
-              Base and make tools for creators.
-            </p>
-            <a href={`mailto:${site.email}`}>Get in touch ↗</a>
-          </div>
-        </section>
-        <WorkGrid />
-      </main>
-
-      <footer>
-        <span>© 2026 Trịnh Công Sơn</span>
-        <nav aria-label="Archives">
-          {site.archives.map((l) => (
-            <a key={l.href} href={l.href}>
-              {l.label} ↗
-            </a>
-          ))}
-          <a href="#top">Top ↑</a>
-        </nav>
-      </footer>
-    </div>
+    <TooltipProvider>
+      <SiteHeader />
+      <FrameGutters />
+      <div className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
+        <div className="relative w-full border-x bg-muted/20">
+          <main className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background xl:overflow-x-visible">
+            <div id="hero" className="scroll-mt-20 bg-background">
+              <ProfileBanner />
+              <Hero />
+            </div>
+            {sectionOrder.map(({ id }) => {
+              const note = sectionNotes[id]
+              return (
+                <div key={id} id={id} className="relative scroll-mt-20 bg-background">
+                  {note && <SideNote side={note.side}>{note.text}</SideNote>}
+                  {sections[id]}
+                </div>
+              )
+            })}
+          </main>
+          <Footer />
+        </div>
+        <BottomNav />
+        <BackToTop />
+      </div>
+      <HomeSectionRail items={[{ id: "hero", label: "Top" }, ...sectionOrder]} />
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[var(--frame-max-w)]">
+        <div aria-hidden="true" className="bottom-blur" />
+        <PixelDissolve />
+      </div>
+    </TooltipProvider>
   )
 }
