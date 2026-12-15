@@ -1,37 +1,35 @@
+import { mkdirSync } from "node:fs"
 import { chromium } from "playwright-core"
-import { projects, tools } from "../lib/projects"
+import { projects } from "../lib/projects"
 
-const WIDTH = 1600
-const HEIGHT = 1000
+/** Saves every project's og:image at 1200x630. */
+const viewport = { width: 1200, height: 630 }
 
-// Only cards that ship a screenshot tile. Source-code cards fall back to the
-// blank tile on purpose — a GitHub page crops to unreadable chrome at this size.
-const targets = [...projects, ...tools]
-  .filter((c) => c.href && c.image)
-  .map((c) => ({ slug: c.name.replace(/\s+/g, "-"), url: c.href! }))
-
+mkdirSync("public/og", { recursive: true })
 const browser = await chromium.launch()
-// Taller viewport than the crop so bottom-anchored cookie bars fall outside the tile.
-const page = await browser.newPage({
-  viewport: { width: WIDTH, height: HEIGHT + 400 },
-  // Lay out at desktop width, but emit ~1200px wide — the tile renders under 400px.
-  deviceScaleFactor: 0.75,
-})
 
-for (const { slug, url } of targets) {
-  try {
-    await page.goto(url, { waitUntil: "networkidle", timeout: 45_000 })
-  } catch {
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 })
-  }
-  await page.waitForTimeout(2500)
-  await page.screenshot({
-    path: `public/images/${slug}.jpg`,
-    type: "jpeg",
-    quality: 82,
-    clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT },
-  })
-  console.log(`${slug} <- ${url}`)
+for (const { href, image } of projects) {
+  const page = await browser.newPage({ viewport })
+  await page.goto(href, { waitUntil: "load", timeout: 45_000 })
+  const og = await page
+    .locator('meta[property="og:image"]')
+    .first()
+    .getAttribute("content", { timeout: 5000 })
+  if (!og) throw new Error(`${href}: no og:image`)
+
+  const response = await fetch(new URL(og, href))
+  if (!response.ok) throw new Error(`${href}: og:image returned ${response.status}`)
+  const type = response.headers.get("content-type")
+  const data = Buffer.from(await response.arrayBuffer()).toString("base64")
+  await page.goto("about:blank")
+  await page.setContent(
+    `<body style="margin:0"><img style="display:block;width:100vw;height:100vh;object-fit:cover" src="data:${type};base64,${data}">`,
+  )
+  await page.locator("img").evaluate((img: HTMLImageElement) => img.decode())
+
+  await page.screenshot({ path: `public${image}`, type: "jpeg", quality: 86 })
+  console.log(`public${image} <- ${og}`)
+  await page.close()
 }
 
 await browser.close()

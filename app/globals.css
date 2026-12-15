@@ -1,27 +1,354 @@
+/* Design tokens and effects adapted from akoder.xyz, MIT. See THIRD_PARTY_NOTICES.md. */
 @import "tailwindcss";
+@import "tw-animate-css";
+@source not "../post-0611";
 
-@theme {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+@custom-variant dark (&:is(.dark *));
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
 }
 
-html { scroll-behavior: smooth; }
+:root {
+  /* Width of the centered site frame. The sticky header and the route `<main>`
+     both read it, so a route can widen the column without the header drifting
+     out of alignment. `/components` switches it in card view. */
+  --frame-max-w: 48rem;
+  --motion-duration-fast: 180ms;
+  --motion-duration-base: 220ms;
+  --motion-duration-slow: 280ms;
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.52 0.15 150);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --radius: 0.45rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --verse-text-blend: multiply;
+  --scrollbar-thumb: oklch(0.87 0 0);
+  --scrollbar-thumb-hover: oklch(0.78 0 0);
+  --mascot-ink: oklch(0.23 0.02 265);
+  --mascot-glint: oklch(0.99 0.01 95);
+  --blocky-blue: oklch(0.63 0.17 253);
+  --blocky-shade: oklch(0.46 0.16 257);
+  --blocky-yellow: oklch(0.87 0.16 90);
+  --repo: oklch(0.55 0.12 80);
+  --footer-earth-deep: 19 54 103;
+  --footer-earth-ocean: 35 112 190;
+  --footer-earth-light: 169 220 249;
+  --footer-earth-cloud: 246 251 255;
+  --hero-wave-stop-1: 30 39 54;
+  --hero-wave-stop-2: 19 54 103;
+  --hero-wave-stop-3: 35 112 190;
+  --hero-wave-stop-4: 142 196 232;
+  --hero-wave-stop-5: 216 118 82;
+}
 
+.dark {
+  --repo: var(--blocky-yellow);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --verse-text-blend: screen;
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.707 0.165 254.624);
+  --primary-foreground: oklch(0.379 0.146 265.522);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.75 0.18 155);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --scrollbar-thumb: oklch(0.34 0 0);
+  --scrollbar-thumb-hover: oklch(0.45 0 0);
+  --hero-wave-stop-1: 28 42 66;
+  --hero-wave-stop-2: 38 88 156;
+  --hero-wave-stop-3: 84 156 232;
+  --hero-wave-stop-4: 184 224 250;
+  --hero-wave-stop-5: 235 148 104;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply  selection:bg-gray-400 selection:text-white bg-background text-foreground;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+html,
 body {
-  font-family: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+    scrollbar-gutter:auto;
 }
 
-/* bimlabs-style light layout, scoped so it never leaks into other routes */
+@layer components {
+  .section-heading {
+    @apply text-xl font-semibold border-y border-dashed bg-muted/20 px-6 py-2;
+  }
+
+  .micro-transition {
+    transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+    transition-duration: var(--motion-duration-base);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  .micro-transition-slow {
+    transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+    transition-duration: var(--motion-duration-slow);
+    transition-timing-function: var(--motion-ease-smooth);
+  }
+
+  .micro-press {
+    transition-property: transform;
+    transition-duration: var(--motion-duration-fast);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  .micro-press:active {
+    transform: scale(0.992);
+  }
+  /* -------------------------------------------------------------------------
+     Liquid glass (components/landing/visitor-counter-odometer.tsx)
+
+     The no-WebGL take on Apple's liquid glass. The pane is a tinted frost:
+     a translucent theme background with a short blur and a saturation boost,
+     so the footer artwork behind it bleeds through as color instead of shape.
+     The specular rim is inset shadows, one highlight per edge, so no border
+     is added (§10). Chromium also paints SVG filter references inside
+     backdrop-filter, so there the backdrop bends through a turbulence
+     displacement map for the refraction. Everywhere else the tint and the
+     rim still read as glass, just without the wobble.
+  ------------------------------------------------------------------------- */
+  .liquid-glass {
+    background-color: color-mix(in oklab, var(--background) 55%, transparent);
+    -webkit-backdrop-filter: blur(3px) saturate(160%);
+    backdrop-filter: blur(3px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.35),
+      inset 0 -1px 0 0 rgb(255 255 255 / 0.14),
+      0 10px 28px -12px rgb(0 0 0 / 0.35);
+  }
+
+  /* -------------------------------------------------------------------------
+     Bottom fade (app/page.tsx)
+
+     A lightweight gradient fade for the fixed bottom edge, avoiding per-frame
+     backdrop-filter repaints while scrolling. Pairs with PixelDissolve.
+  ------------------------------------------------------------------------- */
+  .bottom-blur {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    height: calc(80px + env(safe-area-inset-bottom));
+    background-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in oklab, var(--background) 72%, transparent) 55%,
+      var(--background) 100%
+    );
+  }
+
+  @media (width < 48rem) {
+    .bottom-blur {
+      height: calc(24px + env(safe-area-inset-bottom));
+    }
+  }
+
+  .blueprint-bg {
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.015) 10px, rgba(0,0,0,0.015) 11px),
+      repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(0,0,0,0.015) 10px, rgba(0,0,0,0.015) 11px);
+  }
+
+  .dark .blueprint-bg {
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.01) 10px, rgba(255,255,255,0.01) 11px),
+      repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,0.01) 10px, rgba(255,255,255,0.01) 11px);
+  }
+
+  /* -------------------------------------------------------------------------
+     Frame gutters (components/frame-gutters.tsx)
+
+     Dot-grid decoration for the dead space either side of the centered column
+     on wide viewports. Drawn entirely with background gradients — no borders,
+     so the gutters never double up on an edge the frame already owns (§10).
+     Colors come from theme tokens so both themes track on their own.
+  ------------------------------------------------------------------------- */
+  .frame-gutter-dots {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--muted-foreground) 24%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 14px 14px;
+  }
+
+  /* The same grid in the accent color, revealed only inside a soft circle
+     around the pointer. Origin and size have to match `.frame-gutter-dots`
+     exactly, or the lit dots drift off the muted ones underneath.
+     `--gutter-x/y` are written per band by components/frame-gutters.tsx. */
+  .frame-gutter-dots-lit {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--primary) 75%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 14px 14px;
+    opacity: var(--gutter-lit, 0);
+    mask-image: radial-gradient(
+      circle 7.5rem at var(--gutter-x, -50%) var(--gutter-y, -50%),
+      black,
+      transparent 70%
+    );
+    transition: opacity var(--motion-duration-slow) var(--motion-ease-standard);
+  }
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(220 10% 40%) transparent;
+}
+
+/* WebKit (Chrome, Edge, Safari) */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: hsl(220 10% 40%);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(220 10% 30%);
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Entrance reveals (`lib/motion.ts`) are inline styles written by Motion, so
+     the rules above never reach them. Pin the resolved state instead: an
+     `!important` declaration outranks an inline style. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+}
+
+/* 404 and /tools pages */
+
 .bim {
   --ink: #000;
-  --muted: rgba(0, 0, 0, 0.3);
-  --soft: rgba(0, 0, 0, 0.55);
-  --sub: rgba(0, 0, 0, 0.4);
+  --muted: rgba(0, 0, 0, 0.35);
+  --soft: rgba(0, 0, 0, 0.58);
+  --sub: rgba(0, 0, 0, 0.42);
   --line: rgba(0, 0, 0, 0.09);
   --tile: rgba(0, 0, 0, 0.045);
-  /* Single vibrant accent — everything else stays neutral so the work leads. */
   --accent: #0052ff;
   --side: 400px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -34,36 +361,17 @@ body {
 }
 
 .bim a { color: inherit; text-decoration: none; transition: color .2s var(--ease); }
-
 .bim .muted, .bim .muted a, .bim nav a { color: var(--muted); }
-.bim .muted a:hover, .bim nav a:hover, .bim nav a.strong { color: var(--ink); }
+.bim .muted a:hover, .bim nav a:hover { color: var(--ink); }
+.bim :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
-.bim :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-/* ---------- sidebar ---------- */
-
-.bim .side {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  padding: 32px;
-}
-
+.bim .side { display: flex; flex-direction: column; gap: 40px; padding: 32px; }
 .bim .side-head { display: flex; justify-content: space-between; align-items: flex-start; }
 .bim .side-head h1 { font-size: inherit; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
 .bim .side-head .muted { font-weight: 500; letter-spacing: 0.02em; margin-top: 4px; }
 
 .bim nav { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-
-/* Accent wipe under each nav link, drawn from the right. */
-.bim nav a {
-  position: relative;
-  padding-bottom: 1px;
-}
+.bim nav a { position: relative; padding-bottom: 1px; }
 .bim nav a::after {
   content: "";
   position: absolute;
@@ -76,20 +384,13 @@ body {
 .bim nav a:hover::after { width: 100%; left: 0; right: auto; }
 
 .bim .side-body { display: flex; flex-direction: column; gap: 20px; flex-grow: 1; }
-
-.bim .lede {
-  font-size: 22px;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-  font-weight: 500;
-  text-wrap: balance;
-}
+.bim .lede { font-size: 22px; line-height: 1.22; letter-spacing: -0.025em; font-weight: 500; text-wrap: balance; }
 
 .bim .status {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -101,29 +402,17 @@ body {
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(0, 82, 255, 0.5);
   animation: pulse 2.4s var(--ease) infinite;
 }
-
 @keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(0, 82, 255, 0.45); }
-  70%  { box-shadow: 0 0 0 7px rgba(0, 82, 255, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(0, 82, 255, 0.45); }
+  70% { box-shadow: 0 0 0 7px rgba(0, 82, 255, 0); }
   100% { box-shadow: 0 0 0 0 rgba(0, 82, 255, 0); }
 }
-
 .bim .side footer { font-size: 12px; line-height: 1.6; color: var(--sub); }
 
-/* ---------- sections ---------- */
-
-.bim main {
-  display: flex;
-  flex-direction: column;
-  gap: 56px;
-  padding: 40px;
-}
-
+.bim main { display: flex; flex-direction: column; gap: 56px; padding: 40px; }
 .bim section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 32px; }
-
 .bim section h2 {
   display: flex;
   align-items: baseline;
@@ -134,13 +423,11 @@ body {
   border-bottom: 1px solid var(--line);
 }
 .bim section h2 .idx {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--accent);
 }
-
-/* ---------- grid ---------- */
 
 .bim .cards {
   display: grid;
@@ -148,14 +435,7 @@ body {
   gap: 32px;
   align-items: start;
 }
-
-.bim .card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: transform .3s var(--ease);
-}
-
+.bim .card { display: flex; flex-direction: column; gap: 10px; transition: transform .3s var(--ease); }
 .bim .tile {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -164,7 +444,6 @@ body {
   overflow: hidden;
   transition: background .3s var(--ease);
 }
-
 .bim .tile img, .bim .tile .blank {
   display: block;
   width: 100%;
@@ -179,16 +458,16 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--sub);
 }
-
 .bim .tile .num {
   position: absolute;
   top: 18px;
   left: 18px;
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   letter-spacing: 0.06em;
@@ -201,36 +480,10 @@ body {
 .bim .meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .bim .meta > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bim .meta h3 { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
-
-.bim .sub {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  color: var(--sub);
-}
-
-.bim .cta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  font-size: 13px;
-  color: var(--muted);
-  transition: color .2s var(--ease);
-}
-.bim .cta svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 20;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform .3s var(--ease);
-}
-
+.bim .sub { font-family: var(--font-mono); font-size: 12px; color: var(--sub); }
+.bim .cta { display: flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 13px; color: var(--muted); transition: color .2s var(--ease); }
+.bim .cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
 .bim .desc { font-size: 13px; line-height: 1.45; color: var(--soft); max-width: 62ch; }
-
-/* ---------- hover ---------- */
 
 .bim a.card:hover { transform: translateY(-4px); }
 .bim .card:hover .tile { background: rgba(0, 82, 255, 0.07); }
@@ -239,18 +492,13 @@ body {
 .bim .card:hover .cta { color: var(--accent); }
 .bim .card:hover .cta svg { transform: translate(2px, -2px); }
 
-/* ---------- scroll reveal (progressive enhancement, no JS) ---------- */
-
-/* `translate` rather than `transform`, so the card hover lift still composes. */
 @keyframes reveal {
   from { opacity: 0; translate: 0 16px; }
-  to   { opacity: 1; translate: none; }
+  to { opacity: 1; translate: none; }
 }
-
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .bim section,
-    .bim .card {
+    .bim section, .bim .card {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 8% cover 22%;
@@ -258,23 +506,21 @@ body {
   }
 }
 
-/* ---------- breakpoints ---------- */
-
 @media (max-width: 767px) {
   .bim { font-size: 14px; }
   .bim .side { padding: 16px; gap: 32px; }
   .bim .lede { font-size: 19px; }
   .bim main { padding: 8px 16px 40px; gap: 48px; }
+  .bim nav { gap: 0; }
+  .bim nav a { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 40px; min-width: 40px; padding-bottom: 0; }
+  .bim nav a::after { bottom: 10px; }
+  /* Prevent horizontal overlap between adjacent inline social links while keeping >= 40px tap height */
+  .bim .side-body .muted a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 4px; }
 }
 
 @media (min-width: 768px) {
   .bim { --side: 340px; }
-  .bim .side {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: var(--side);
-    overflow-y: auto;
-  }
+  .bim .side { position: fixed; inset: 0 auto 0 0; width: var(--side); overflow-y: auto; }
   .bim main { margin-left: var(--side); }
 }
 
@@ -285,5 +531,4 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .bim *, .bim *::after { transition: none !important; animation: none !important; }
-  html { scroll-behavior: auto; }
 }

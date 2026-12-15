@@ -1,125 +1,88 @@
-import { site } from "@/lib/site"
-import { projects, tools, type Card } from "@/lib/projects"
+import type { ReactNode } from "react"
+import { Suspense } from "react"
+import { About } from "@/components/landing/about"
+import { BottomNav } from "@/components/landing/bottom-nav"
+import { CellGrid } from "@/components/landing/cell-grid"
+import { Footer } from "@/components/landing/footer"
+import { GitHubSection } from "@/components/landing/github-section"
+import { Hero } from "@/components/landing/hero"
+import { HomeProjectExplorer } from "@/components/landing/home-project-explorer"
+import { HomeSectionRail } from "@/components/landing/home-section-rail"
+import { ProfileBanner } from "@/components/landing/profile-banner"
+import { Skills } from "@/components/landing/skills"
+import { Social } from "@/components/landing/social"
+import { BackToTop } from "@/components/shared/back-to-top"
+import { FrameGutters } from "@/components/shared/frame-gutters"
+import { SideNote } from "@/components/shared/side-note"
+import { SiteHeader } from "@/components/shared/site-header"
+import { PixelDissolve } from "@/components/ui/pixel-dissolve"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { sectionNotes, sectionOrder } from "@/config/site"
+import type { SectionId } from "@/config/types"
+import { design, projects, tools } from "@/lib/projects"
 
-const sections = [
-  { id: "projects", label: "Projects", items: projects },
-  { id: "tools", label: "Tools", items: tools },
-].filter((s) => s.items.length > 0)
+const work = projects.map((project, order) => ({
+  id: project.name,
+  title: project.name,
+  subtitle: project.line,
+  year: Number(project.started.slice(0, 4)),
+  href: project.href,
+  image: project.image,
+  order,
+}))
 
-const pad = (n: number) => String(n).padStart(2, "0")
+const sections: Record<SectionId, ReactNode> = {
+  projects: <HomeProjectExplorer projects={work} title="Work" />,
+  socials: <Social />,
+  tools: (
+    <CellGrid
+      title="Tools"
+      cells={tools}
+      more={{ label: "See all repositories", href: "https://github.com/madebyshun?tab=repositories" }}
+    />
+  ),
+  skills: <Skills />,
+  about: <About />,
+  github: (
+    <Suspense>
+      <GitHubSection />
+    </Suspense>
+  ),
+  design: <CellGrid title="Design" cells={design} />,
+}
 
-export default function Home() {
+export default function Page() {
   return (
-    <div className="bim">
-      <aside className="side">
-        <div className="side-head">
-          <div>
-            <h1>{site.fullName}</h1>
-            <p className="muted">{site.domain}</p>
-          </div>
-          <nav>
-            {sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`}>
-                {s.label}
-              </a>
-            ))}
-            <a href={`mailto:${site.email}`}>Contact</a>
-          </nav>
-        </div>
-
-        <div className="side-body">
-          <p className="lede">{site.tagline}</p>
-          <p>{site.intro}</p>
-          <p className="muted">
-            Find me on{" "}
-            {site.links.map((link, i) => (
-              <span key={link.href}>
-                {i > 0 && (i === site.links.length - 1 ? " and " : ", ")}
-                <a href={link.href} target="_blank" rel="noreferrer">
-                  {link.label}
-                </a>
-              </span>
-            ))}
-            .
-          </p>
-          <p className="status">
-            <span className="dot" aria-hidden="true" />
-            Open to new work
-          </p>
-        </div>
-
-        <footer>
-          <p>
-            © {site.established} {site.name}
-          </p>
-          <p>Last updated {site.lastUpdated}</p>
-        </footer>
-      </aside>
-
-      <main>
-        {sections.map((s) => (
-          <section key={s.id} id={s.id}>
-            <h2>
-              <span className="idx">{pad(s.items.length)}</span>
-              {s.label}
-            </h2>
-            <div className="cards">
-              {s.items.map((item, i) => (
-                <ProjectCard key={item.name} item={item} index={i + 1} />
-              ))}
+    <TooltipProvider>
+      <SiteHeader />
+      <FrameGutters />
+      <div className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
+        <div className="relative w-full border-x bg-muted/20">
+          <main className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background xl:overflow-x-visible">
+            <div id="hero" className="scroll-mt-20 bg-background">
+              <ProfileBanner />
+              <Hero />
             </div>
-          </section>
-        ))}
-      </main>
-    </div>
-  )
-}
-
-function ProjectCard({ item, index }: { item: Card; index: number }) {
-  const Tag = item.href ? "a" : "div"
-  return (
-    <Tag
-      className="card"
-      {...(item.href && { href: item.href, target: "_blank", rel: "noreferrer" })}
-    >
-      <div className="tile">
-        {item.image ? (
-          <img
-            src={item.image}
-            alt={item.name}
-            width={800}
-            height={500}
-            loading="lazy"
-          />
-        ) : (
-          <div className="blank">{item.name}</div>
-        )}
-        <span className="num" aria-hidden="true">
-          {pad(index)}
-        </span>
-      </div>
-      <div className="meta">
-        <div>
-          <h3>{item.name}</h3>
-          <p className="sub">{item.sub}</p>
+            {sectionOrder.map(({ id }) => {
+              const note = sectionNotes[id]
+              return (
+                <div key={id} id={id} className="relative scroll-mt-20 bg-background">
+                  {note && <SideNote side={note.side}>{note.text}</SideNote>}
+                  {sections[id]}
+                </div>
+              )
+            })}
+          </main>
+          <Footer />
         </div>
-        {item.cta && (
-          <span className="cta">
-            {item.cta}
-            <Arrow />
-          </span>
-        )}
+        <BottomNav />
+        <BackToTop />
       </div>
-      <p className="desc">{item.desc}</p>
-    </Tag>
-  )
-}
-
-function Arrow() {
-  return (
-    <svg viewBox="0 0 256 256" aria-hidden="true">
-      <line x1="64" y1="192" x2="192" y2="64" />
-      <polyline points="88 64 192 64 192 168" />
-    </svg>
+      <HomeSectionRail items={[{ id: "hero", label: "Top" }, ...sectionOrder]} />
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[var(--frame-max-w)]">
+        <div aria-hidden="true" className="bottom-blur" />
+        <PixelDissolve />
+      </div>
+    </TooltipProvider>
   )
 }

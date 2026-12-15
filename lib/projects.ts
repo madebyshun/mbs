@@ -1,74 +1,105 @@
-export type Card = {
+import type { Cell } from "../config/types.ts"
+
+export type Project = {
   name: string
-  sub: string
-  desc: string
-  href?: string
-  cta?: string
-  image?: string
+  line: string
+  href: string
+  /** Month of the first commit, YYYY-MM. */
+  started: string
+  /** The site's own og:image, refreshed by `bun run shots`. */
+  image: string
 }
 
-export const projects: Card[] = [
+/** Newest first. */
+export const projects: Project[] = [
   {
-    name: "blueagent",
-    sub: "blueagent.dev",
-    desc: "A non-custodial AI workspace on Base. Create a wallet, top up USDC for credits, then spend them across every frontier model — reasoning, code, live web, onchain tools. No subscription, no token to hold, every number verifiable onchain.",
-    href: "https://blueagent.dev",
-    cta: "Visit",
-    image: "/images/blueagent.jpg",
+    name: "Blew",
+    line: "Make posts like the teams you follow",
+    href: "https://useblew.xyz",
+    started: "2026-12",
+    image: "/og/blew.jpg",
   },
   {
-    name: "blocky",
-    sub: "blockystoodio.xyz/blocky",
-    desc: "The blue square on Base — drawn by hand for weeks before a model was involved. Nine fixed colours, one line weight, proportions scored by a script rather than eyeballed, so a hundred people can draw a hundred Blockys and still be adding to the same thing.",
-    href: "https://blockystoodio.xyz/blocky",
-    cta: "Visit",
-    image: "/images/blocky.jpg",
+    name: "Tape",
+    line: "Stock perps on Base, on public testnet",
+    href: "https://tapeperps.xyz",
+    started: "2026-12",
+    image: "/og/tape.jpg",
   },
   {
-    name: "physical robot",
-    sub: "In research",
-    desc: "A physical robot driven by BlueAgent's skills. Same agent, same wallet, same pay-per-call marketplace — pointed at hardware that moves in the real world instead of pixels on a screen.",
-    image: "/images/robot-1.jpg",
+    name: "Interaction Craft",
+    line: "Agent skills for interfaces that feel right",
+    href: "https://github.com/madebyshun/interaction-craft",
+    started: "2026-12",
+    image: "/og/interaction-craft.jpg",
   },
   {
-    name: "ryker",
-    sub: "ryker-solutions.com",
-    desc: "Tooling for Ryker, a factory-direct millwork and materials supplier for hospitality. Internal tools that put AI to work inside a business that already runs — sourcing, samples, quality, logistics.",
-    href: "https://www.ryker-solutions.com/",
-    cta: "Visit",
-    image: "/images/ryker.jpg",
+    name: "delusional",
+    line: "Pre-launch checks for vibe-coded apps",
+    href: "https://github.com/madebyshun/delusional",
+    started: "2026-11",
+    image: "/og/delusional.jpg",
+  },
+  {
+    name: "Basecity",
+    line: "A voxel city built by Blockies",
+    href: "https://basecity.space",
+    started: "2026-10",
+    image: "/og/basecity.jpg",
+  },
+  {
+    name: "Quadra",
+    line: "A personal computer for Base",
+    href: "https://quadracomputer.xyz",
+    started: "2026-09",
+    image: "/og/quadra.jpg",
+  },
+  {
+    name: "Base Mode",
+    line: "Turn any photo into the blue",
+    href: "https://basemode.app",
+    started: "2026-09",
+    image: "/og/base-mode.jpg",
+  },
+  {
+    name: "Blocky Stoodio",
+    line: "Describe a scene, get Blocky in it",
+    href: "https://blockystoodio.xyz",
+    started: "2026-09",
+    image: "/og/blocky-stoodio.jpg",
   },
 ]
 
-export const tools: Card[] = [
+export const tools: Cell[] = [
   {
-    name: "blocky stoodio",
-    sub: "blockystoodio.xyz",
-    desc: "Describe a scene and get Blocky in it, in one click, in the size you need.",
-    href: "https://blockystoodio.xyz",
-    cta: "Visit",
-    image: "/images/blocky-stoodio.jpg",
+    title: "Interaction Craft",
+    line: "Interaction skills for your agent",
+    run: "npx skills add madebyshun/interaction-craft",
+    href: "https://github.com/madebyshun/interaction-craft",
+    sticker: "press-button",
+    new: true,
   },
   {
-    name: "blue forge",
-    sub: "hoodie-forge.vercel.app",
-    desc: "Drop a pfp and get it back in the green hoodie, everything else untouched. About ten seconds, no wallet, no signup, two free forges a day.",
-    href: "https://hoodie-forge.vercel.app",
-    cta: "Visit",
-    image: "/images/blue-forge.jpg",
+    title: "delusional",
+    line: "Checks your app before you ship it",
+    run: "npx delusional ship .",
+    href: "https://github.com/madebyshun/delusional",
+    sticker: "status",
+    new: true,
+  },
+]
+
+export const design: Cell[] = [
+  {
+    title: "Blocky",
+    line: "A blue square with a face, and the rules to draw him",
+    href: "https://blockystoodio.xyz/blocky",
+    sticker: "blocky",
   },
   {
-    name: "blueagent sdk",
-    sub: "npm · @blueagent",
-    desc: "The builder side of BlueAgent — a terminal UI, an MCP server for Claude Code and Cursor, a TypeScript SDK, and a Coinbase AgentKit plugin, all pointed at 31 x402 tools you pay for per call in USDC.",
-    href: "https://github.com/madebyshun/blueagent-x402-services",
-    cta: "Source",
-  },
-  {
-    name: "mbs skills",
-    sub: "madebyshun/mbs-skills",
-    desc: "Nine design skills for AI agents — UI roasts, website and Web3 UX audits, landing page reviews, logo and token brand critique, naming. Drop one into any Claude-compatible runner.",
-    href: "https://github.com/madebyshun/mbs-skills",
-    cta: "Source",
+    title: "Brand identity",
+    line: "Earlier work, on Behance",
+    href: "https://www.behance.net/shuntr",
+    sticker: "pills",
   },
 ]
