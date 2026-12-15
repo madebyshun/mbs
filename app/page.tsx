@@ -17,7 +17,7 @@ export default function Home() {
             <h1>{site.fullName}</h1>
             <p className="muted">{site.domain}</p>
           </div>
-          <nav>
+          <nav aria-label="Primary">
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`}>
                 {s.label}
@@ -35,7 +35,7 @@ export default function Home() {
             {site.links.map((link, i) => (
               <span key={link.href}>
                 {i > 0 && (i === site.links.length - 1 ? " and " : ", ")}
-                <a href={link.href} target="_blank" rel="noreferrer">
+                <a href={link.href} target="_blank" rel="noopener noreferrer">
                   {link.label}
                 </a>
               </span>
@@ -65,7 +65,7 @@ export default function Home() {
             </h2>
             <div className="cards">
               {s.items.map((item, i) => (
-                <ProjectCard key={item.name} item={item} index={i + 1} />
+                <ProjectCard key={item.name} item={item} index={i + 1} eager={s.id === "projects" && i < 2} />
               ))}
             </div>
           </section>
@@ -75,12 +75,12 @@ export default function Home() {
   )
 }
 
-function ProjectCard({ item, index }: { item: Card; index: number }) {
+function ProjectCard({ item, index, eager }: { item: Card; index: number; eager: boolean }) {
   const Tag = item.href ? "a" : "div"
   return (
     <Tag
       className="card"
-      {...(item.href && { href: item.href, target: "_blank", rel: "noreferrer" })}
+      {...(item.href && { href: item.href, target: "_blank", rel: "noopener noreferrer" })}
     >
       <div className="tile">
         {item.image ? (
@@ -89,7 +89,8 @@ function ProjectCard({ item, index }: { item: Card; index: number }) {
             alt={item.name}
             width={800}
             height={500}
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
           />
         ) : (
           <div className="blank">{item.name}</div>
@@ -106,20 +107,14 @@ function ProjectCard({ item, index }: { item: Card; index: number }) {
         {item.cta && (
           <span className="cta">
             {item.cta}
-            <Arrow />
+            <svg viewBox="0 0 256 256" aria-hidden="true">
+              <line x1="64" y1="192" x2="192" y2="64" />
+              <polyline points="88 64 192 64 192 168" />
+            </svg>
           </span>
         )}
       </div>
       <p className="desc">{item.desc}</p>
     </Tag>
-  )
-}
-
-function Arrow() {
-  return (
-    <svg viewBox="0 0 256 256" aria-hidden="true">
-      <line x1="64" y1="192" x2="192" y2="64" />
-      <polyline points="88 64 192 64 192 168" />
-    </svg>
   )
 }

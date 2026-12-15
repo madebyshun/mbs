@@ -2,10 +2,12 @@
   "name": "mbs",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "node --test scripts/invariants.test.ts",
     "shots": "bun scripts/shots.ts",
     "robot": "bun scripts/robot.ts"
   },

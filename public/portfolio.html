@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shun Tr — Designer & independent builder</title>
+<meta name="description" content="Products on Base, creative tools, research and brand design by Trịnh Công Sơn, an independent builder in Vietnam.">
+<style>
+*{box-sizing:border-box}
+body{max-width:1520px;margin:auto;padding:0 5vw;color:#151515;font:16px Arial,Helvetica,sans-serif;letter-spacing:-.025em}
+a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit;letter-spacing:inherit}
+a:hover,button:hover{color:#04f}
+header,footer,.bar,nav,.row,.caption,.hero,.brand{display:flex;align-items:center;justify-content:space-between}
+header,footer{padding:24px 0;border-bottom:1px solid #ddd;font-size:15px}
+.brand{font-weight:bold;font-size:20px;letter-spacing:-.055em;gap:10px}
+.brand svg{width:31px;height:31px;fill:#04f}
+nav{gap:24px}
+time,.small,sup{font:12px 'Courier New',monospace;letter-spacing:0}
+.hero{padding:clamp(60px,7vw,120px) 0;gap:5%}
+h1{font-size:min(12vw,177px);font-weight:550;letter-spacing:-.095em;line-height:.95;margin:0;white-space:nowrap}
+h1 span{color:#04f}
+.face{display:flex;align-items:flex-end}
+.face img{width:min(16vw,228px);margin:-8% 0 0 1vw;transition:transform .3s}
+.face img:hover{transform:rotate(6deg)}
+.intro{width:35%;font-size:clamp(19px,1.72vw,28px);line-height:1.26;letter-spacing:-.04em}
+.intro p{margin:0 0 18px}
+.intro a{font-size:15px;border-bottom:1px solid}
+.bar{border-top:1px solid #ccc;padding:22px 0}
+button{background:none;border:0;padding:0;color:#696969}
+button[aria-pressed=true]{color:#04f}
+sup{font-size:10px;margin-left:4px}
+#work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:47px 22px}
+figure{margin:0;aspect-ratio:1.65;overflow:hidden;background:#eee;position:relative;display:grid;place-items:center}
+figure img{width:100%;height:100%;position:absolute;object-fit:cover;transition:transform .5s}
+a:hover img{transform:scale(1.04)}
+.caption{margin:14px 0 5px;font-size:23px;letter-spacing:-.05em;font-weight:500}
+.desc{color:#626262;line-height:1.45;max-width:52ch;margin:0}
+.small{color:#666;text-transform:uppercase}
+.tape,.studio,.type,.design{font-size:clamp(34px,6vw,100px);letter-spacing:-.08em}
+.tape{background:#10121a;color:white;font-weight:bold}
+.tape img{position:static;width:1em;height:1em;object-fit:contain}
+.tape span{display:flex;gap:.2em;align-items:center}
+.studio{background:radial-gradient(ellipse at 35% 110%,#ffab87,transparent 55%),linear-gradient(140deg,#0824fc,#a5d8ff);color:white;font-style:italic;font-family:Georgia}
+.type{color:#fff;background:#04f;font-family:monospace}
+.design{font-family:Georgia;background:#f6eddb;font-style:italic;color:#251505}
+footer{margin-top:85px;border-top:1px solid #ddd;flex-wrap:wrap;gap:20px}
+@media(max-width:800px){
+header time,.bar>.small{display:none}
+.hero{flex-direction:column;align-items:start;gap:32px;padding:44px 0}
+h1{font-size:19vw}.face img{width:26vw}.intro{width:100%;max-width:490px}
+nav{gap:15px;font-size:14px}.bar nav{width:100%;gap:4px}
+#work{grid-template-columns:1fr;gap:32px}
+.caption{font-size:21px}.small{font-size:10px}
+}
+@media(max-width:400px){sup{display:none}.brand{font-size:17px}}
+</style>
+<header>
+<a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 0h6v9l7-7 4 4-7 7h9v6h-9l7 7-4 4-7-7v9h-6v-9l-7 7-4-4 7-7H0v-6h9L2 6l4-4 7 7z"/></svg>Made by Shun</a>
+<time></time>
+<nav><a href="https://x.com/madebyshun">X ↗</a><a href="https://github.com/madebyshun">GitHub ↗</a></nav>
+</header>
+<main id="top">
+<section class="hero">
+<div class="face"><h1>Shun Tr<span>.</span></h1><img src="folio/builder.webp" alt="Blocky holding a hammer"></div>
+<div class="intro"><p>I’m Sơn, a designer and solo builder in Vietnam. I started in brand identity. Now I build products on Base and make tools for creators.</p><a href="mailto:hey@mbs.dev">Get in touch ↗</a></div>
+</section>
+<div class="bar"><nav aria-label="Filter work" id="filters"></nav><span class="small">Selected work &nbsp; ↓</span></div>
+<section id="work" aria-live="polite"></section>
+</main>
+<footer><span>© 2026 Trịnh Công Sơn</span><nav><a href="https://www.behance.net/shuntr">Behance ↗</a><a href="https://www.pinterest.com/congsontr/">Pinterest ↗</a><a href="#top">Top ↑</a></nav></footer>
+<script>
+const items=[
+['Base','Quadra','Onchain finance','A personal computer for Base. Launch a token, trade stocks or build a basket in one transaction.','folio/quadra.webp','https://quadracomputer.xyz'],
+['Base','Basecity','Game','A city built one block at a time by players. I designed Blocky and built the world around him.','images/basecity.jpg'],
+['Research','Blue Studio','In development','I’m exploring how to keep image editing, video generation and private chat in one creative workspace using Venice.','studio','', 'Blue Studio'],
+['Base','Tape','Markets','A trading interface for Base. I’m working on how traders move between the chart, order entry and open positions.','tape','https://tapeperps.xyz','TAPE'],
+['Tools','Blocky Stoodio','Illustration','Describe a scene and generate an illustration featuring Blocky.','images/blocky-stoodio.jpg','https://blockystoodio.xyz'],
+['Research','BlueCube','Hardware prototype','How much of an AI assistant fits on a 128 × 128 screen? My ESP32-S3 experiments bring a desktop character to life.','images/robot-1.jpg'],
+['Base','Blue Agent','AI workspace','An early experiment in paying for AI with USDC. I built wallet tools and connected them to chat through MCP and x402.','images/blueagent.jpg','https://blueagent.dev'],
+['Tools','MBS Skills','Open source','Design reviews for AI agents, covering logos, naming, landing pages and product interfaces.','type','https://github.com/madebyshun/mbs-skills','/skills'],
+['Tools','Blue Forge','Image tool','A small portrait tool that puts your avatar in a green hoodie.','images/blue-forge.jpg','https://hoodie-forge.vercel.app'],
+['Design','Blocky','Character identity','I drew a blue square with a face, then developed a palette and drawing rules so other people could illustrate him too.','images/blocky.jpg','https://blockystoodio.xyz/blocky'],
+['Design','Brand identity archive','Behance','Before building software, I designed visual identities. These are some of my earlier projects.','design','https://www.behance.net/shuntr','Shun Tr.'],
+['Design','Visual references','Pinterest','My Pinterest profile and saved visual references.','type','https://www.pinterest.com/congsontr/','Pins ↗']
+]
+const groups=['All','Base','Tools','Research','Design']
+const filtered=g=>items.filter(i=>g==='All'||i[0]===g)
+const filters=document.querySelector('#filters')
+filters.innerHTML=groups.map(g=>`<button data-group="${g}">${g}<sup>${filtered(g).length}</sup></button>`).join('')
+function render(g){
+ for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.group===g))
+ document.querySelector('#work').innerHTML=filtered(g).map(([group,name,label,desc,img,url,art])=>{
+ const tag=url?'a':'article'
+ return `<${tag} ${url?'href="'+url+'"':''}><figure class="${art?img:''}">${art?'<span>'+(img==='tape'?'<img src="folio/tape-mark.svg" alt="">':'')+art+'</span>':'<img src="'+img+'" alt="">'}</figure><h2 class="caption">${name}${url?' ↗':''}<span class="small">${label}</span></h2><p class="desc">${desc}</p></${tag}>`
+ }).join('')
+}
+filters.onclick=e=>{const b=e.target.closest('button');if(b)render(b.dataset.group)}
+render('All')
+function clock(){document.querySelector('time').textContent='VIETNAM  '+new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Ho_Chi_Minh'})}
+clock();setInterval(clock,1000)
+</script>
+</html>
