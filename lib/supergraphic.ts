@@ -129,8 +129,13 @@ export function parseSvgString(raw: string): ParsedSvg | null {
   const svgEl = doc.querySelector("svg")
   if (!svgEl || doc.querySelector("parsererror")) return null
 
-  // Remove script/foreignObject elements for safe inline rendering
+  // The mark is rendered inline, so drop anything in an uploaded file that could run code
   svgEl.querySelectorAll("script, foreignObject").forEach((el) => el.remove())
+  svgEl.querySelectorAll("*").forEach((el) => {
+    for (const attr of [...el.attributes]) {
+      if (/^on/i.test(attr.name) || /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name)
+    }
+  })
 
   let vb = svgEl.getAttribute("viewBox")?.trim()
   let width = 100

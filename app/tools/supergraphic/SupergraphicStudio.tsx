@@ -401,7 +401,7 @@ export default function SupergraphicStudio() {
           >
             {outputSvg ? (
               <div
-                className="w-full overflow-hidden border border-black/5 shadow-sm"
+                className="w-full overflow-hidden border border-black/5 shadow-sm [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                 style={{
                   maxWidth: aspect === "4:5" ? "440px" : aspect === "1:1" ? "520px" : "860px",
                   aspectRatio: `${dimensions.width} / ${dimensions.height}`,
@@ -452,7 +452,7 @@ export default function SupergraphicStudio() {
                     }}
                   >
                     <div
-                      className="h-full w-full overflow-hidden border border-black/5"
+                      className="h-full w-full overflow-hidden border border-black/5 [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                       dangerouslySetInnerHTML={{ __html: thumbSvg }}
                     />
                     <span className="num" style={active ? { opacity: 1, transform: "none" } : undefined}>

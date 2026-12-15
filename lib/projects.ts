@@ -1,74 +1,127 @@
-export type Card = {
+export const groups = ["Base", "Tools", "Research", "Design"] as const
+export type Group = (typeof groups)[number]
+
+/** A tile is either an image, or lettering set on one of the `.folio` art backgrounds. */
+type Tile =
+  | { image: string; imageLeft?: boolean; art?: never }
+  | { image?: never; art: { style: "tape" | "studio" | "type" | "design"; text: string; mark?: string } }
+
+export type Work = Tile & {
+  group: Group
   name: string
-  sub: string
+  label: string
   desc: string
   href?: string
-  cta?: string
-  image?: string
+  /** `bun run shots` overwrites `image` with a fresh screenshot of `href`. */
+  shot?: boolean
 }
 
-export const projects: Card[] = [
+export const work: Work[] = [
   {
-    name: "blueagent",
-    sub: "blueagent.dev",
-    desc: "A non-custodial AI workspace on Base. Create a wallet, top up USDC for credits, then spend them across every frontier model — reasoning, code, live web, onchain tools. No subscription, no token to hold, every number verifiable onchain.",
-    href: "https://blueagent.dev",
-    cta: "Visit",
-    image: "/images/blueagent.jpg",
+    group: "Base",
+    name: "Quadra",
+    label: "Onchain finance",
+    desc: "A personal computer for Base. Launch a token, trade stocks or build a basket in one transaction.",
+    image: "/folio/quadra.webp",
+    href: "https://quadracomputer.xyz",
   },
   {
-    name: "blocky",
-    sub: "blockystoodio.xyz/blocky",
-    desc: "The blue square on Base — drawn by hand for weeks before a model was involved. Nine fixed colours, one line weight, proportions scored by a script rather than eyeballed, so a hundred people can draw a hundred Blockys and still be adding to the same thing.",
-    href: "https://blockystoodio.xyz/blocky",
-    cta: "Visit",
-    image: "/images/blocky.jpg",
+    group: "Base",
+    name: "Basecity",
+    label: "Game",
+    desc: "A city built one block at a time by players. I designed Blocky and built the world around him.",
+    image: "/images/basecity.jpg",
+    imageLeft: true,
+    href: "https://basecity.space",
   },
   {
-    name: "physical robot",
-    sub: "In research",
-    desc: "A physical robot driven by BlueAgent's skills. Same agent, same wallet, same pay-per-call marketplace — pointed at hardware that moves in the real world instead of pixels on a screen.",
+    group: "Research",
+    name: "Blue Studio",
+    label: "In development",
+    desc: "I’m exploring how to keep image editing, video generation and private chat in one creative workspace using Venice.",
+    art: { style: "studio", text: "Blue Studio" },
+  },
+  {
+    group: "Base",
+    name: "Tape",
+    label: "Markets",
+    desc: "A trading interface for Base. I’m working on how traders move between the chart, order entry and open positions.",
+    art: { style: "tape", text: "TAPE", mark: "/folio/tape-mark.svg" },
+    href: "https://tapeperps.xyz",
+  },
+  {
+    group: "Tools",
+    name: "Blocky Stoodio",
+    label: "Illustration",
+    desc: "Describe a scene and generate an illustration featuring Blocky.",
+    image: "/images/blocky-stoodio.jpg",
+    href: "https://blockystoodio.xyz",
+    shot: true,
+  },
+  {
+    group: "Research",
+    name: "BlueCube",
+    label: "Hardware prototype",
+    desc: "How much of an AI assistant fits on a 128 × 128 screen? My ESP32-S3 experiments bring a desktop character to life.",
     image: "/images/robot-1.jpg",
   },
   {
-    name: "ryker",
-    sub: "ryker-solutions.com",
-    desc: "Tooling for Ryker, a factory-direct millwork and materials supplier for hospitality. Internal tools that put AI to work inside a business that already runs — sourcing, samples, quality, logistics.",
-    href: "https://www.ryker-solutions.com/",
-    cta: "Visit",
-    image: "/images/ryker.jpg",
-  },
-]
-
-export const tools: Card[] = [
-  {
-    name: "blocky stoodio",
-    sub: "blockystoodio.xyz",
-    desc: "Describe a scene and get Blocky in it, in one click, in the size you need.",
-    href: "https://blockystoodio.xyz",
-    cta: "Visit",
-    image: "/images/blocky-stoodio.jpg",
+    group: "Base",
+    name: "Blue Agent",
+    label: "AI workspace",
+    desc: "An early experiment in paying for AI with USDC. I built wallet tools and connected them to chat through MCP and x402.",
+    image: "/images/blueagent.jpg",
+    href: "https://blueagent.dev",
+    shot: true,
   },
   {
-    name: "blue forge",
-    sub: "hoodie-forge.vercel.app",
-    desc: "Drop a pfp and get it back in the green hoodie, everything else untouched. About ten seconds, no wallet, no signup, two free forges a day.",
-    href: "https://hoodie-forge.vercel.app",
-    cta: "Visit",
-    image: "/images/blue-forge.jpg",
-  },
-  {
-    name: "blueagent sdk",
-    sub: "npm · @blueagent",
-    desc: "The builder side of BlueAgent — a terminal UI, an MCP server for Claude Code and Cursor, a TypeScript SDK, and a Coinbase AgentKit plugin, all pointed at 31 x402 tools you pay for per call in USDC.",
-    href: "https://github.com/madebyshun/blueagent-x402-services",
-    cta: "Source",
-  },
-  {
-    name: "mbs skills",
-    sub: "madebyshun/mbs-skills",
-    desc: "Nine design skills for AI agents — UI roasts, website and Web3 UX audits, landing page reviews, logo and token brand critique, naming. Drop one into any Claude-compatible runner.",
+    group: "Tools",
+    name: "MBS Skills",
+    label: "Open source",
+    desc: "Design reviews for AI agents, covering logos, naming, landing pages and product interfaces.",
+    art: { style: "type", text: "/skills" },
     href: "https://github.com/madebyshun/mbs-skills",
-    cta: "Source",
+  },
+  {
+    group: "Tools",
+    name: "Supergraphic",
+    label: "Brand tool",
+    desc: "Drop in an SVG mark and get a brand pattern back, as SVG or PNG.",
+    image: "/folio/supergraphic.svg",
+    href: "/tools/supergraphic",
+  },
+  {
+    group: "Tools",
+    name: "Blue Forge",
+    label: "Image tool",
+    desc: "A small portrait tool that puts your avatar in a green hoodie.",
+    image: "/images/blue-forge.jpg",
+    href: "https://hoodie-forge.vercel.app",
+    shot: true,
+  },
+  {
+    group: "Design",
+    name: "Blocky",
+    label: "Character identity",
+    desc: "I drew a blue square with a face, then developed a palette and drawing rules so other people could illustrate him too.",
+    image: "/images/blocky.jpg",
+    href: "https://blockystoodio.xyz/blocky",
+    shot: true,
+  },
+  {
+    group: "Design",
+    name: "Brand identity archive",
+    label: "Behance",
+    desc: "Before building software, I designed visual identities. These are some of my earlier projects.",
+    art: { style: "design", text: "Shun Tr." },
+    href: "https://www.behance.net/shuntr",
+  },
+  {
+    group: "Design",
+    name: "Visual references",
+    label: "Pinterest",
+    desc: "My Pinterest profile and saved visual references.",
+    art: { style: "type", text: "Pins ↗" },
+    href: "https://www.pinterest.com/congsontr/",
   },
 ]

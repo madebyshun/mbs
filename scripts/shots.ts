@@ -1,15 +1,12 @@
 import { chromium } from "playwright-core"
-import { projects, tools } from "../lib/projects"
+import { work } from "../lib/projects"
 
 const WIDTH = 1600
 const HEIGHT = 1000
 
-const targets = [...projects, ...tools]
-  .filter((c) => c.href && (c.image || c.cta === "Visit"))
-  .map((c) => ({
-    out: c.image ? `public${c.image}` : `public/images/${c.name.replace(/\s+/g, "-")}.jpg`,
-    url: c.href!,
-  }))
+const targets = work
+  .filter((w) => w.shot && w.image && w.href)
+  .map((w) => ({ out: `public${w.image}`, url: w.href! }))
 
 const browser = await chromium.launch()
 const page = await browser.newPage({

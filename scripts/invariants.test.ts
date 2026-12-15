@@ -2,12 +2,11 @@ import { describe, test } from "node:test"
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
-import { projects, tools, type Card } from "../lib/projects.ts"
+import { work } from "../lib/projects.ts"
 import { site } from "../lib/site.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8")
-const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-")
 
 describe("regression tests (past bugs)", () => {
   test("bug 861fa61: mobile nav & social links have >= 40px tap targets without horizontal overlap", () => {
@@ -19,6 +18,12 @@ describe("regression tests (past bugs)", () => {
     assert.doesNotMatch(mobileBlock, /\.side-body\s+\.muted\s+a[^}]*margin-inline\s*:\s*-/)
   })
 
+  test("homepage nav and filters keep >= 40px tap targets on mobile", () => {
+    const css = read("app/folio.css")
+    const mobile = css.slice(css.indexOf("@media (max-width: 800px)"))
+    assert.match(mobile, /nav a, \.brand, button, \.intro a \{[^}]*min-height: 40px/)
+  })
+
   test("bug b5a4e44: tsconfig.json excludes scripts so Next type-check does not fail on bun/playwright", () => {
     const tsconfig = JSON.parse(read("tsconfig.json"))
     assert.ok(Array.isArray(tsconfig.exclude))
@@ -27,60 +32,32 @@ describe("regression tests (past bugs)", () => {
 })
 
 describe("implicit invariants & property checks", () => {
-  const allCards: Card[] = [...projects, ...tools]
-
-  test("card href/cta bidirectional invariant: href <-> cta, valid https URLs", () => {
-    for (const c of allCards) {
-      if (c.href) {
-        const u = new URL(c.href)
-        assert.equal(u.protocol, "https:")
-        assert.equal(typeof c.cta, "string")
-        assert.ok(c.cta!.trim().length > 0)
-      } else {
-        assert.equal(c.cta, undefined)
-      }
+  test("links are https or internal routes", () => {
+    for (const w of work) {
+      if (!w.href) continue
+      if (w.href.startsWith("/")) assert.ok(existsSync(join(ROOT, "app", w.href, "page.tsx")), `Missing route: ${w.href}`)
+      else assert.equal(new URL(w.href).protocol, "https:")
     }
   })
 
-  test("image existence & shots.ts slug sync invariant", () => {
-    for (const c of allCards) {
-      if (!c.image) continue
-      const abs = join(ROOT, "public", c.image)
-      assert.ok(existsSync(abs), `Missing image: ${c.image}`)
-      assert.ok(statSync(abs).size > 0, `Empty image: ${c.image}`)
-      if (c.href && c.cta === "Visit") {
-        assert.equal(c.image, `/images/${slug(c.name)}.jpg`)
-      }
+  test("tile images exist, and screenshots have a page to shoot", () => {
+    for (const w of work) {
+      const src = w.image ?? w.art?.mark
+      if (src) assert.ok(statSync(join(ROOT, "public", src)).size > 0, `Empty image: ${src}`)
+      if (w.shot) assert.ok(w.href?.startsWith("https:") && w.image?.endsWith(".jpg"), w.name)
     }
   })
 
-  test("unique card names, unique slugs, and non-empty descriptions", () => {
-    const names = allCards.map((c) => c.name)
-    const slugs = allCards.map((c) => slug(c.name))
-    assert.equal(new Set(names).size, names.length)
-    assert.equal(new Set(slugs).size, slugs.length)
-    for (const c of allCards) {
-      assert.ok(c.name.trim().length > 0)
-      assert.ok(c.sub.trim().length > 0)
-      assert.ok(c.desc.trim().length > 0)
-    }
-  })
-
-  test("pad(n) property across n in [1..1000]: length >= 2, zero-padded below 10, strictly ordered", () => {
-    const pad = (n: number) => String(n).padStart(2, "0")
-    for (let n = 1; n <= 1000; n++) {
-      const s = pad(n)
-      assert.ok(s.length >= 2)
-      assert.equal(Number(s), n)
-      if (n < 10) assert.ok(s.startsWith("0"))
-    }
+  test("unique names and non-empty copy", () => {
+    assert.equal(new Set(work.map((w) => w.name)).size, work.length)
+    for (const w of work) assert.ok(w.label.trim() && w.desc.trim(), w.name)
   })
 
   test("site metadata & social links invariants", () => {
     new URL(site.url)
     assert.ok(site.email.includes("@"))
     assert.ok(site.links.length >= 2)
-    for (const l of site.links) {
+    for (const l of [...site.links, ...site.archives]) {
       assert.equal(new URL(l.href).protocol, "https:")
       assert.ok(l.label.trim().length > 0)
     }
@@ -99,8 +76,7 @@ describe("implicit invariants & property checks", () => {
     const page = read("app/page.tsx")
     const layout = read("app/layout.tsx")
     const notFound = read("app/not-found.tsx")
-    assert.ok(page.includes('rel="noopener noreferrer"'))
-    assert.ok(page.includes("width={800}") && page.includes("height={500}"))
+    assert.ok(page.includes('className="folio"') && page.includes("<WorkGrid />"))
     assert.ok(layout.includes("metadataBase") && layout.includes("openGraph"))
     assert.ok(notFound.includes('href="/"') && notFound.includes('className="bim"'))
   })
